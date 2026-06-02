@@ -28,6 +28,9 @@ All config is via environment variables (see `backend/.env.example`):
 - `WEIGHT_COUNTER` / `WEIGHT_WINRATE` — recommendation weights (sum to 1.0).
 - `APNS_*` — optional; leave blank to disable push. The API still returns
   recommendations in the HTTP response without APNs configured.
+  Note: `APNS_USE_SANDBOX` defaults to `true` (Apple's sandbox gateway). Set it to
+  `false` in production, otherwise real (App Store / TestFlight) device tokens will
+  be rejected by the sandbox.
 
 The API creates its database schema automatically on startup (idempotent), so
 `/heroes` and `/picks/recommend` return empty results on a fresh deploy until the

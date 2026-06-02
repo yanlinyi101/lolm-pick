@@ -27,7 +27,7 @@ class RecommendationOut(BaseModel):
 
 
 class RecommendRequest(BaseModel):
-    enemy_heroes: list[str] = Field(default_factory=list)
+    enemy_heroes: list[str] = Field(default_factory=list, max_length=10)
     role: int | None = Field(default=None, ge=1, le=5)
     tier: int | None = Field(default=None, ge=1, le=4)
     limit: int | None = Field(default=None, ge=1, le=50)
