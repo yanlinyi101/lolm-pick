@@ -62,6 +62,16 @@ def test_sync_counters_maps_slugs_to_hero_ids(session):
 
 
 def test_sync_counters_skips_unmapped_opponents(session):
-    sync_counters(session, page_hero_id="10001", html=_counter_html())
-    # With the complete slug map all three fixture opponents resolve.
-    assert session.query(CounterMatchup).count() == 3
+    # One opponent maps (Xin Zhao -> 10016); the other is not a real champion
+    # and is absent from the slug map, so it must be skipped.
+    html = """
+    <table>
+      <tr><th>Matchups</th><th>Win Rate</th><th>Game</th></tr>
+      <tr><td>vs Garen vs Xin Zhao</td><td>59.18%</td><td>98</td></tr>
+      <tr><td>vs Garen vs Notachampion</td><td>55.00%</td><td>42</td></tr>
+    </table>
+    """
+    stored = sync_counters(session, page_hero_id="10001", html=html)
+    assert stored == 1
+    assert session.query(CounterMatchup).count() == 1
+    assert session.get(CounterMatchup, ("10001", "10016")) is not None
