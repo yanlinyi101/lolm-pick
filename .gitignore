@@ -24,3 +24,6 @@ build/
 # IDE
 .idea/
 .vscode/
+
+# Local DB files
+*.db
