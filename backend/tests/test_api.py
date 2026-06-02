@@ -15,3 +15,24 @@ def test_heroes_endpoint(client):
     body = resp.json()
     assert len(body) == 4
     assert body[0]["hero_id"] == "10001"
+
+
+def test_recommend_endpoint_returns_counters(client):
+    resp = client.post("/picks/recommend", json={"enemy_heroes": ["10001"], "role": 5, "tier": 1})
+    assert resp.status_code == 200
+    body = resp.json()
+    ids = [r["hero_id"] for r in body["recommendations"]]
+    assert set(ids) == {"10049", "10059", "10016"}
+    assert body["push_sent"] is False
+
+
+def test_recommend_endpoint_validates_role_range(client):
+    resp = client.post("/picks/recommend", json={"enemy_heroes": ["10001"], "role": 9})
+    assert resp.status_code == 422  # role must be 1-5
+
+
+def test_recommend_endpoint_empty_enemies_ok(client):
+    resp = client.post("/picks/recommend", json={"enemy_heroes": [], "role": 5})
+    assert resp.status_code == 200
+    for r in resp.json()["recommendations"]:
+        assert abs(r["counter_score"] - 0.5) < 1e-6
