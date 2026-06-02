@@ -1,0 +1,22 @@
+{
+  "heroList": {
+    "10001": {
+      "heroId": "10001",
+      "name": "盖伦",
+      "title": "德玛西亚之力",
+      "roles": ["战士"],
+      "lane": "单人路",
+      "avatar": "https://game.gtimg.cn/H_S_10001.png",
+      "alias": "gailun"
+    },
+    "10002": {
+      "heroId": "10002",
+      "name": "亚托克斯",
+      "title": "暗裔剑魔",
+      "roles": ["战士"],
+      "lane": "单人路;打野",
+      "avatar": "https://game.gtimg.cn/H_S_10002.png",
+      "alias": "yatuokesi"
+    }
+  }
+}
