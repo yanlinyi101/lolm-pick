@@ -1,0 +1,11 @@
+.venv/
+.git/
+.github/
+docs/
+**/__pycache__/
+**/*.egg-info/
+**/.pytest_cache/
+*.db
+.DS_Store
+**/.dart_tool/
+**/build/
