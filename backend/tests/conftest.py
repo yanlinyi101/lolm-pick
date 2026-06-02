@@ -2,8 +2,10 @@ from datetime import date, datetime
 
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy import create_engine
+from sqlalchemy.pool import StaticPool
 
-from scraper.db import init_db, make_engine, make_session_factory
+from scraper.db import init_db, make_session_factory
 from scraper.models import CounterMatchup, Hero, HeroStat
 from backend.db import get_session
 from backend.main import app
@@ -36,7 +38,12 @@ def _seed(session):
 
 @pytest.fixture
 def session():
-    engine = make_engine("sqlite+pysqlite:///:memory:")
+    engine = create_engine(
+        "sqlite+pysqlite:///:memory:",
+        future=True,
+        connect_args={"check_same_thread": False},
+        poolclass=StaticPool,
+    )
     init_db(engine)
     sess = make_session_factory(engine)()
     _seed(sess)
