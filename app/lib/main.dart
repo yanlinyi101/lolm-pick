@@ -37,6 +37,11 @@ class _LolmAppState extends State<LolmApp> {
     try {
       _heroes = await _api.fetchHeroes();
       setState(() => _ready = true);
+      // Cold-start: if the app was launched via lolmpick://voice, open voice now.
+      final initial = await _appLinks.getInitialLink();
+      if (initial != null && initial.host == 'voice') {
+        _openVoice(autoStart: true);
+      }
     } catch (e) {
       setState(() => _error = '$e');
     }

@@ -28,7 +28,7 @@ class _VoiceScreenState extends State<VoiceScreen> {
   bool _listening = false;
   String _recognized = '';
   List<String> _matchedIds = [];
-  int _role = 5; // default jungle; user can change
+  int _role = 5; // selected lane (default jungle), changeable via the selector
   bool _loading = false;
 
   @override
@@ -98,6 +98,19 @@ class _VoiceScreenState extends State<VoiceScreen> {
           children: [
             Text(_available ? (_listening ? '正在聆听…' : '点击麦克风开始') : '语音不可用',
                 textAlign: TextAlign.center),
+            const SizedBox(height: 12),
+            SegmentedButton<int>(
+              segments: const [
+                ButtonSegment(value: 2, label: Text('上单')),
+                ButtonSegment(value: 5, label: Text('打野')),
+                ButtonSegment(value: 1, label: Text('中路')),
+                ButtonSegment(value: 3, label: Text('下路')),
+                ButtonSegment(value: 4, label: Text('辅助')),
+              ],
+              selected: {_role},
+              onSelectionChanged: (s) => setState(() => _role = s.first),
+              showSelectedIcon: false,
+            ),
             const SizedBox(height: 12),
             Text(_recognized, style: const TextStyle(fontSize: 18), textAlign: TextAlign.center),
             const SizedBox(height: 12),
