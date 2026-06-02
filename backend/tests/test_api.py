@@ -46,3 +46,22 @@ def test_recommend_endpoint_push_false_without_apns(client):
     assert resp.status_code == 200
     assert resp.json()["push_sent"] is False
     assert len(resp.json()["recommendations"]) == 3
+
+
+def test_init_schema_creates_queryable_empty_tables():
+    from scraper.db import make_engine, make_session_factory
+    from scraper.models import Hero
+    import backend.db as bdb
+
+    # Point the module engine at a fresh empty in-memory DB and init the schema.
+    engine = make_engine("sqlite+pysqlite:///:memory:")
+    original = bdb._engine
+    bdb._engine = engine
+    try:
+        bdb.init_schema()
+        sess = make_session_factory(engine)()
+        # Schema exists; table is queryable and empty (no ProgrammingError).
+        assert sess.query(Hero).count() == 0
+        sess.close()
+    finally:
+        bdb._engine = original

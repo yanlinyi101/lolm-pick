@@ -29,6 +29,10 @@ All config is via environment variables (see `backend/.env.example`):
 - `APNS_*` — optional; leave blank to disable push. The API still returns
   recommendations in the HTTP response without APNs configured.
 
+The API creates its database schema automatically on startup (idempotent), so
+`/heroes` and `/picks/recommend` return empty results on a fresh deploy until the
+first sync populates data — they will not error.
+
 ## Data freshness
 
 The `scheduler` service runs the scraper: stats daily (05:00 Asia/Shanghai),

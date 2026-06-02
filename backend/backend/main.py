@@ -1,14 +1,23 @@
+from contextlib import asynccontextmanager
+
 from fastapi import Depends, FastAPI
 from sqlalchemy.orm import Session
 
 from backend.apns import send_push
 from backend.config import get_settings
-from backend.db import get_session
+from backend.db import get_session, init_schema
 from backend.heroes import list_heroes
 from backend.recommend import recommend
 from backend.schemas import HeroOut, RecommendRequest, RecommendResponse
 
-app = FastAPI(title="LOLM Pick Advisor API", version="0.1.0")
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    init_schema()
+    yield
+
+
+app = FastAPI(title="LOLM Pick Advisor API", version="0.1.0", lifespan=lifespan)
 
 
 @app.get("/health")
