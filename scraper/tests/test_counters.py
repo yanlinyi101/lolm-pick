@@ -31,3 +31,24 @@ def test_parse_slugifies_multiword_names():
 def test_to_slug_normalizes_apostrophes_and_spaces():
     assert to_slug("Kai'Sa") == "kaisa"
     assert to_slug("Lee Sin") == "lee-sin"
+
+
+def test_parse_handles_comma_thousands_in_games():
+    # Live data formats large game counts with a thousands separator.
+    html = (
+        "<table><tr><th>M</th><th>W</th><th>G</th></tr>"
+        "<tr><td>vs Garen vs Jinx</td><td>52.10%</td><td>12,216</td></tr></table>"
+    )
+    rows = parse_counter_page(html, page_slug="garen")
+    assert rows[0]["games"] == 12216
+
+
+def test_parse_handles_comma_decimal_and_space_in_rate():
+    # Some rows use a comma decimal separator and a space before the percent sign.
+    html = (
+        "<table><tr><th>M</th><th>W</th><th>G</th></tr>"
+        "<tr><td>vs Rumble vs Garen</td><td>46,04 %</td><td>1,234</td></tr></table>"
+    )
+    rows = parse_counter_page(html, page_slug="rumble")
+    assert rows[0]["win_rate"] == 0.4604
+    assert rows[0]["games"] == 1234

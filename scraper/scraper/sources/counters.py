@@ -57,11 +57,17 @@ def parse_counter_page(html: str, page_slug: str) -> list[dict]:
         opponent = m.group(1).strip()
         if not rate_text.endswith("%"):
             continue
+        # Live data is messy: win rates may use a comma decimal separator and a
+        # space before "%" (e.g. "46,04 %"), while game counts use a comma as a
+        # thousands separator (e.g. "12,216"). Comma means opposite things in the
+        # two fields, so normalize each separately.
+        rate_clean = rate_text.rstrip("%").strip().replace(",", ".")
+        games_clean = games_text.replace(",", "").strip()
         rows.append({
             "page_slug": page_slug,
             "opponent_slug": to_slug(opponent),
-            "win_rate": round(float(rate_text.rstrip("%")) / 100, 4),
-            "games": int(games_text),
+            "win_rate": round(float(rate_clean) / 100, 4),
+            "games": int(games_clean),
         })
     return rows
 
