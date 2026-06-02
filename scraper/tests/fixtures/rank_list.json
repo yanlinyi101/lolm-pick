@@ -1,0 +1,33 @@
+{
+  "result": 0,
+  "data": {
+    "1": {
+      "5": [
+        {
+          "hero_id": "10004",
+          "position": "5",
+          "win_rate": "0.5647",
+          "appear_rate": "0.0406",
+          "forbid_rate": "0.0017",
+          "win_rate_percent": "56.47",
+          "appear_rate_percent": "4.06",
+          "forbid_rate_percent": "0.17",
+          "dtstatdate": "20260601"
+        }
+      ],
+      "2": [
+        {
+          "hero_id": "10001",
+          "position": "2",
+          "win_rate": "0.5157",
+          "appear_rate": "0.0990",
+          "forbid_rate": "0.0238",
+          "win_rate_percent": "51.57",
+          "appear_rate_percent": "9.90",
+          "forbid_rate_percent": "2.38",
+          "dtstatdate": "20260601"
+        }
+      ]
+    }
+  }
+}
