@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timezone
 
 from scraper.models import CounterMatchup, Hero, HeroStat
 from scraper.slug_map import load_slug_map, slug_to_hero_id
@@ -62,7 +62,7 @@ def sync_counters(session, page_hero_id: str, html: str) -> int:
     slug_map = load_slug_map()
     page_slug = slug_map.get(page_hero_id, "")
     rows = parse_counter_page(html, page_slug=page_slug)
-    now = datetime.utcnow()
+    now = datetime.now(timezone.utc).replace(tzinfo=None)
     stored = 0
     for r in rows:
         counter_id = inv.get(r["opponent_slug"])
