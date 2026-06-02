@@ -1,12 +1,20 @@
 # WIN-RATE DIRECTION (CONFIRMED against live wildriftcounter.com, 2026-06-02):
-# Each matchup cell reads "vs {PageChampion} vs {Opponent}", so win_rate is the
-# PAGE CHAMPION's win rate against the opponent. i.e. for a returned row,
-# `win_rate` is page_slug's win rate vs opponent_slug; >0.5 means page_slug beats
-# opponent_slug. (On garen's page the shyvana row = 0.6103 => Garen beats Shyvana.)
-# The two perspectives are NOT strict mirrors: reciprocal pairs summed to ~1.01-1.20
-# (garen<->renekton 1.007, lee-sin 1.147, master-yi 1.171, graves 1.197), so the
-# site does not report complementary rates across pages. Direction is taken from the
-# matchup string (page champion's own rate), which is unambiguous.
+# A wildriftcounter page for hero X is titled "How to counter X" and lists the
+# champions you would PICK TO BEAT X, sorted by their win rate against X (descending).
+# The page text states: "Choosing a champion to solo {X} ... based on win rate will
+# make it easier for you when facing him." So for a returned row, `win_rate` is the
+# OPPONENT's (listed champion's) win rate vs the page champion; >0.5 means
+# opponent_slug COUNTERS page_slug. (On garen's page the shyvana row = 0.6103 =>
+# Shyvana beats Garen 61%, i.e. Shyvana counters Garen.)
+#
+# This means: page_slug = the hero being countered, opponent_slug = the counter.
+# In storage (sync.py), page hero -> CounterMatchup.hero_id and opponent -> counter_id,
+# so `counter_id` beats `hero_id` with the stored win_rate. This matches the spec.
+#
+# Note: reciprocal pairs across pages do NOT sum to ~1.0 (observed 1.01-1.20) because
+# the site's per-page samples are small and independently computed (e.g. 195 games);
+# do NOT assume opponent_wr = 1 - page_wr. Direction is taken from the page's stated
+# purpose ("counters of X"), confirmed by reading the live page, not from the sum.
 
 import re
 
