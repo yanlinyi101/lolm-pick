@@ -1,3 +1,13 @@
+# WIN-RATE DIRECTION (CONFIRMED against live wildriftcounter.com, 2026-06-02):
+# Each matchup cell reads "vs {PageChampion} vs {Opponent}", so win_rate is the
+# PAGE CHAMPION's win rate against the opponent. i.e. for a returned row,
+# `win_rate` is page_slug's win rate vs opponent_slug; >0.5 means page_slug beats
+# opponent_slug. (On garen's page the shyvana row = 0.6103 => Garen beats Shyvana.)
+# The two perspectives are NOT strict mirrors: reciprocal pairs summed to ~1.01-1.20
+# (garen<->renekton 1.007, lee-sin 1.147, master-yi 1.171, graves 1.197), so the
+# site does not report complementary rates across pages. Direction is taken from the
+# matchup string (page champion's own rate), which is unambiguous.
+
 import re
 
 import httpx
