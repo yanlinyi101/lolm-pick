@@ -27,17 +27,23 @@ def _candidate_pool(session: Session, role: int | None, tier: int) -> list[Hero]
 
 
 def _winrate_score(session: Session, hero_id: str, role: int | None, tier: int) -> float:
-    """Hero's win rate at the requested role+tier, or neutral if unavailable.
+    """Hero's CURRENT win rate at the requested role+tier, or neutral if unavailable.
 
-    With no role, use the hero's best win rate across positions at that tier.
+    Uses only the most recent stat_date. With no role, returns the best win rate
+    across positions at that latest date (the hero's best current role).
     """
-    stmt = select(HeroStat.win_rate).where(
+    # TODO: this runs one query per candidate (N+1). Acceptable for a
+    # once-per-champion-select call; batch if it ever becomes hot.
+    stmt = select(HeroStat).where(
         HeroStat.hero_id == hero_id, HeroStat.tier == tier
     )
     if role is not None:
         stmt = stmt.where(HeroStat.position == role)
-    rates = session.scalars(stmt).all()
-    return max(rates) if rates else NEUTRAL
+    rows = session.scalars(stmt).all()
+    if not rows:
+        return NEUTRAL
+    latest = max(r.stat_date for r in rows)
+    return max(r.win_rate for r in rows if r.stat_date == latest)
 
 
 def recommend(
