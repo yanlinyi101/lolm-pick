@@ -1114,3 +1114,9 @@ git commit -m "feat(backend): add Dockerfile, docker-compose, and deploy runbook
 - Redis caching (the recommend query is sub-millisecond; revisit if load demands).
 - Auth / rate limiting (add a reverse-proxy layer or API key before public exposure).
 - Real APNs delivery end-to-end (requires the iOS app + Apple Developer credentials; the module and wiring are ready for when those exist).
+
+## Remaining Work (added 2026-06-02)
+The backend is complete and deployable (PR #2). To make it *actually running* in the cloud,
+the user must provide a VPS/host; steps are in `DEPLOY.md`.
+See **`docs/superpowers/plans/2026-06-02-remaining-work.md` §2** for the deployment checklist
+and §3 for optional enhancements (APNs, weighting dimensions, Redis, auth).

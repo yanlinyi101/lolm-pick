@@ -1,0 +1,71 @@
+default_platform(:ios)
+
+# Builds the Flutter iOS app and uploads it to TestFlight.
+#
+# Signing uses fastlane "match" (App Store / distribution certs + provisioning
+# stored encrypted in a private git repo) driven by an App Store Connect API key,
+# so the whole flow runs unattended on a CI macOS runner with no manual Xcode use.
+#
+# Required environment (provided as GitHub Actions secrets — see TESTFLIGHT.md):
+#   ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_BASE64   App Store Connect API key (.p8, base64)
+#   BUNDLE_ID                                    e.g. com.yourname.lolmpick (must be yours)
+#   APPLE_TEAM_ID                                10-char Apple Developer Team ID
+#   MATCH_GIT_URL                                private repo URL holding the encrypted certs
+#   MATCH_PASSWORD                               passphrase that encrypts the match repo
+#   MATCH_GIT_BASIC_AUTHORIZATION                base64 of "user:token" for the match repo
+#   API_BASE_URL                                 backend base URL compiled into the app
+
+platform :ios do
+  desc "Build and upload a TestFlight build"
+  lane :beta do
+    api_key = app_store_connect_api_key(
+      key_id: ENV.fetch("ASC_KEY_ID"),
+      issuer_id: ENV.fetch("ASC_ISSUER_ID"),
+      key_content: ENV.fetch("ASC_KEY_BASE64"),
+      is_key_content_base64: true,
+      in_house: false,
+    )
+
+    # Prepare an ephemeral keychain on the CI runner.
+    setup_ci
+
+    # Fetch (or, on first run with readonly:false, create) the distribution
+    # certificate and an App Store provisioning profile for BUNDLE_ID.
+    match(
+      type: "appstore",
+      app_identifier: ENV.fetch("BUNDLE_ID"),
+      api_key: api_key,
+      readonly: ENV["MATCH_READONLY"] == "true",
+    )
+
+    # Auto-increment the build number from the latest TestFlight build.
+    latest = latest_testflight_build_number(
+      api_key: api_key,
+      app_identifier: ENV.fetch("BUNDLE_ID"),
+      initial_build_number: 0,
+    )
+    increment_build_number(
+      xcodeproj: "Runner.xcodeproj",
+      build_number: (latest + 1).to_s,
+    )
+
+    build_app(
+      workspace: "Runner.xcworkspace",
+      scheme: "Runner",
+      export_method: "app-store",
+      configuration: "Release",
+      output_directory: "../build/ios/ipa",
+      export_options: {
+        provisioningProfiles: {
+          ENV.fetch("BUNDLE_ID") => "match AppStore #{ENV.fetch('BUNDLE_ID')}",
+        },
+      },
+    )
+
+    upload_to_testflight(
+      api_key: api_key,
+      app_identifier: ENV.fetch("BUNDLE_ID"),
+      skip_waiting_for_build_processing: true,
+    )
+  end
+end

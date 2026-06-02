@@ -1,0 +1,48 @@
+name: iOS TestFlight
+
+# Builds the Flutter iOS app on a GitHub-hosted macOS runner (Xcode preinstalled)
+# and uploads it to TestFlight. No local Xcode needed — only the Apple credentials
+# added as repository secrets (see TESTFLIGHT.md).
+
+on:
+  workflow_dispatch: # run manually from the Actions tab
+  push:
+    tags:
+      - "v*" # or push a tag like v0.1.0
+
+jobs:
+  testflight:
+    runs-on: macos-15
+    env:
+      BUNDLE_ID: ${{ secrets.BUNDLE_ID }}
+      APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_BASE64: ${{ secrets.ASC_KEY_BASE64 }}
+      MATCH_GIT_URL: ${{ secrets.MATCH_GIT_URL }}
+      MATCH_PASSWORD: ${{ secrets.MATCH_PASSWORD }}
+      MATCH_GIT_BASIC_AUTHORIZATION: ${{ secrets.MATCH_GIT_BASIC_AUTHORIZATION }}
+      API_BASE_URL: ${{ secrets.API_BASE_URL }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.44.1
+
+      - name: Install Flutter deps and run tests
+        working-directory: app
+        run: |
+          flutter pub get
+          flutter test
+
+      - name: Build iOS (unsigned — fastlane signs during archive)
+        working-directory: app
+        run: flutter build ios --release --no-codesign --dart-define=API_BASE_URL="$API_BASE_URL"
+
+      - name: Build & upload to TestFlight (fastlane)
+        working-directory: app/ios
+        run: |
+          bundle install
+          bundle exec fastlane beta
