@@ -1,6 +1,7 @@
 from fastapi import Depends, FastAPI
 from sqlalchemy.orm import Session
 
+from backend.apns import send_push
 from backend.config import get_settings
 from backend.db import get_session
 from backend.heroes import list_heroes
@@ -35,4 +36,5 @@ def picks_recommend(
         w_winrate=settings.weight_winrate,
         limit=req.limit or settings.default_limit,
     )
-    return RecommendResponse(recommendations=recs, push_sent=False)
+    push_sent = send_push(settings, device_token=req.device_token, recommendations=recs)
+    return RecommendResponse(recommendations=recs, push_sent=push_sent)

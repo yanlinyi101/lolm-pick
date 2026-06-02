@@ -36,3 +36,13 @@ def test_recommend_endpoint_empty_enemies_ok(client):
     assert resp.status_code == 200
     for r in resp.json()["recommendations"]:
         assert abs(r["counter_score"] - 0.5) < 1e-6
+
+
+def test_recommend_endpoint_push_false_without_apns(client):
+    resp = client.post(
+        "/picks/recommend",
+        json={"enemy_heroes": ["10001"], "role": 5, "tier": 1, "device_token": "devicetoken123"},
+    )
+    assert resp.status_code == 200
+    assert resp.json()["push_sent"] is False
+    assert len(resp.json()["recommendations"]) == 3
