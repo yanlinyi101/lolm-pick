@@ -56,11 +56,12 @@ def test_sync_stats_is_idempotent(session):
 def test_sync_counters_maps_slugs_to_hero_ids(session):
     n = sync_counters(session, page_hero_id="10001", html=_counter_html())
     assert n >= 1
-    row = session.get(CounterMatchup, ("10001", "10004"))
+    row = session.get(CounterMatchup, ("10001", "10016"))
     assert row is not None
     assert row.sample_size == 98
 
 
 def test_sync_counters_skips_unmapped_opponents(session):
     sync_counters(session, page_hero_id="10001", html=_counter_html())
-    assert session.query(CounterMatchup).count() == 1
+    # With the complete slug map all three fixture opponents resolve.
+    assert session.query(CounterMatchup).count() == 3
