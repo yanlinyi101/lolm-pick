@@ -28,11 +28,16 @@ _MATCHUP_RE = re.compile(r"vs\s+.+?\s+vs\s+(.+)", re.IGNORECASE)
 
 
 def to_slug(name: str) -> str:
-    """Normalize a champion display name to a wildriftcounter URL slug."""
-    name = name.replace("\xa0", " ").strip()
-    name = name.replace("'", "").replace("’", "")
-    name = re.sub(r"\s+", "-", name)
-    return name.lower()
+    """Normalize a champion display name to a wildriftcounter URL slug.
+
+    Apostrophes are dropped with no separator (Kai'Sa -> kaisa); every other
+    run of non-alphanumeric characters (spaces, periods, ampersands) collapses
+    to a single hyphen (Dr. Mundo -> dr-mundo, Nunu & Willump -> nunu-willump).
+    This must match the slug values in slug_map.json so opponent lookups hit.
+    """
+    name = name.replace("'", "").replace("’", "").lower()
+    name = re.sub(r"[^a-z0-9]+", "-", name)
+    return name.strip("-")
 
 
 def _clean(text: str) -> str:

@@ -33,6 +33,13 @@ def test_to_slug_normalizes_apostrophes_and_spaces():
     assert to_slug("Lee Sin") == "lee-sin"
 
 
+def test_to_slug_strips_periods_and_ampersands():
+    # These opponents must slugify to match the static slug_map values
+    # ("dr-mundo", "nunu-willump") or their matchups are silently dropped.
+    assert to_slug("Dr. Mundo") == "dr-mundo"
+    assert to_slug("Nunu & Willump") == "nunu-willump"
+
+
 def test_parse_handles_comma_thousands_in_games():
     # Live data formats large game counts with a thousands separator.
     html = (
